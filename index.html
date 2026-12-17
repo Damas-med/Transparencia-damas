@@ -44,8 +44,8 @@
     <div><div class="contador-label">Total de despesas</div><div class="contador-num" id="cnt-despesas">–</div></div>
   </div>
   <div class="contador-item">
-    <div class="contador-icone" style="background:#FEF9C3;color:#713F12">💰</div>
-    <div><div class="contador-label">Saldo atual</div><div class="contador-num" id="cnt-saldo">–</div></div>
+    <div class="contador-icone" id="icone-saldo-geral" style="background:#FEF9C3;color:#713F12">💰</div>
+    <div><div class="contador-label" id="label-saldo-geral">Saldo atual</div><div class="contador-num" id="cnt-saldo">–</div></div>
   </div>
   <div class="contador-item">
     <div class="contador-icone" style="background:#EEF2FF;color:#3730A3">🗂️</div>
@@ -70,7 +70,7 @@
     <div class="fin-resumo">
       <div class="item receitas">Receitas<b id="sum-receitas">—</b></div>
       <div class="item despesas">Despesas<b id="sum-despesas">—</b></div>
-      <div class="item saldo">Saldo<b id="sum-saldo">—</b></div>
+      <div class="item" id="item-saldo"><span id="label-saldo">Saldo</span><b id="sum-saldo">—</b></div>
     </div>
 
     <div class="fin-status" id="fin-status"></div>

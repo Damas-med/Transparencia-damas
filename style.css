@@ -56,7 +56,10 @@ a { text-decoration: none; color: inherit; }
 .fin-resumo .item b { display: block; font-family: var(--font-d); font-size: 21px; margin-top: 2px; }
 .fin-resumo .receitas b { color: #86EFAC; }
 .fin-resumo .despesas b { color: #FCA5A5; }
-.fin-resumo .saldo b { color: var(--dourado); }
+.fin-resumo .positivo b { color: #86EFAC; }
+.fin-resumo .negativo b { color: #FCA5A5; }
+.contador-num.positivo { color: var(--receita); }
+.contador-num.negativo { color: var(--despesa); }
 
 .fin-status { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 18px; }
 .fin-status.erro { color: #FCA5A5; }

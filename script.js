@@ -49,10 +49,21 @@ async function carregar(){
 function atualizarContadores(){
   const receitas = lancamentos.filter(l=>l.valor>0).reduce((a,l)=>a+l.valor,0);
   const despesas = lancamentos.filter(l=>l.valor<0).reduce((a,l)=>a+l.valor,0);
+  const saldo    = receitas + despesas;
+
   document.getElementById("cnt-receitas").textContent = "R$ " + fmt(receitas);
   document.getElementById("cnt-despesas").textContent = "R$ " + fmt(Math.abs(despesas));
-  document.getElementById("cnt-saldo").textContent    = "R$ " + fmt(receitas+despesas);
   document.getElementById("cnt-periodos").textContent = String(periodos.length).padStart(2,"0");
+
+  const saldoEl = document.getElementById("cnt-saldo");
+  const labelEl = document.getElementById("label-saldo-geral");
+  const iconeEl = document.getElementById("icone-saldo-geral");
+  saldoEl.textContent = "R$ " + fmt(Math.abs(saldo));
+  saldoEl.classList.toggle("positivo", saldo >= 0);
+  saldoEl.classList.toggle("negativo", saldo < 0);
+  labelEl.textContent = saldo >= 0 ? "Saldo atual (superávit)" : "Saldo atual (déficit)";
+  iconeEl.style.background = saldo >= 0 ? "#DCFCE7" : "#FEE2E2";
+  iconeEl.style.color      = saldo >= 0 ? "#14532D" : "#991B1B";
 }
 
 function montarTabs(){
@@ -79,9 +90,18 @@ function renderizar(){
 
   const receitas = linhas.filter(l=>l.valor>0).reduce((a,l)=>a+l.valor,0);
   const despesas = linhas.filter(l=>l.valor<0).reduce((a,l)=>a+l.valor,0);
+  const saldo    = receitas + despesas;
+
   document.getElementById("sum-receitas").textContent = 'R$ ' + fmt(receitas);
   document.getElementById("sum-despesas").textContent = 'R$ ' + fmt(Math.abs(despesas));
-  document.getElementById("sum-saldo").textContent    = 'R$ ' + fmt(receitas+despesas);
+
+  const saldoEl = document.getElementById("sum-saldo");
+  const labelEl = document.getElementById("label-saldo");
+  const itemEl  = document.getElementById("item-saldo");
+  saldoEl.textContent = 'R$ ' + fmt(Math.abs(saldo));
+  labelEl.textContent = saldo >= 0 ? 'Superávit' : 'Déficit';
+  itemEl.classList.toggle('positivo', saldo >= 0);
+  itemEl.classList.toggle('negativo', saldo < 0);
 }
 
 carregar();
