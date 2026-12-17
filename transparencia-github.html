@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparência | DAMAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --green-900:#0f2e20; --green-800:#163a28;
+    --gold-500:#c9a44c; --gold-400:#dcb968;
+    --cream:#faf6ec; --cream-deep:#f1e9d8;
+    --ink:#20281f; --ink-soft:#56604f;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Inter',sans-serif; color:var(--ink); background:var(--cream); line-height:1.55;}
+  h1,h2,h3{font-family:'Playfair Display',serif; color:var(--green-900); font-weight:700;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 28px;}
+  section{padding:56px 0;}
+
+  .finance{background:var(--green-900); color:var(--cream); border-radius:6px; padding:40px; margin:40px auto; max-width:1044px;}
+  .finance-head .tag{color:var(--gold-400); font-size:13px; font-weight:600; margin-bottom:6px;}
+  .finance-head h2{color:var(--white); font-size:30px;}
+  .finance-head p{color:var(--cream-deep); max-width:460px; font-size:14.5px; margin-top:10px;}
+  .tabs{display:flex; gap:8px; margin:20px 0 18px; flex-wrap:wrap;}
+  .tab{background:transparent; border:1px solid rgba(220,185,104,.4); color:var(--cream-deep); padding:8px 16px; border-radius:5px; font-size:13.5px; font-weight:500; cursor:pointer;}
+  .tab.active{background:var(--gold-500); color:var(--green-900); border-color:var(--gold-500); font-weight:600;}
+  .fin-table{width:100%; border-collapse:collapse; background:rgba(255,255,255,.03); border-radius:5px; overflow:hidden; font-size:14px;}
+  .fin-table th{text-align:left; padding:12px 16px; background:rgba(255,255,255,.06); color:var(--gold-400); font-weight:600; font-size:13px;}
+  .fin-table td{padding:11px 16px; border-top:1px solid rgba(255,255,255,.08);}
+  .fin-table tr.income td.val{color:#8fd4a8;}
+  .fin-table tr.expense td.val{color:#e8a08a;}
+  .fin-table td.val{text-align:right; font-variant-numeric:tabular-nums;}
+  .fin-summary{display:flex; gap:28px; margin-top:18px; flex-wrap:wrap; font-size:14px;}
+  .fin-summary .item b{display:block; font-family:'Playfair Display',serif; font-size:20px; color:var(--white);}
+  .fin-summary .in b{color:#8fd4a8;} .fin-summary .out b{color:#e8a08a;} .fin-summary .bal b{color:var(--gold-400);}
+  .status{font-size:13.5px; color:var(--cream-deep); margin-top:14px;}
+  .status.error{color:#e8a08a;}
+</style>
+</head>
+<body>
+
+<section>
+  <div class="wrap">
+    <div class="finance">
+      <div class="finance-head">
+        <div class="tag">Relatório financeiro</div>
+        <h2>Prestação de Contas</h2>
+        <p>Dados atualizados automaticamente a partir da planilha oficial do DAMAS.</p>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+
+      <table class="fin-table">
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor (R$)</th></tr></thead>
+        <tbody id="fin-body"><tr><td colspan="4">Carregando dados da planilha…</td></tr></tbody>
+      </table>
+
+      <div class="fin-summary">
+        <div class="item in">Receitas<b id="sum-in">—</b></div>
+        <div class="item out">Despesas<b id="sum-out">—</b></div>
+        <div class="item bal">Saldo<b id="sum-bal">—</b></div>
+      </div>
+
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ======= CONFIGURAÇÃO (preencha antes de publicar) ======= */
+const SHEET_ID  = "COLE_AQUI_O_ID_DA_SUA_PLANILHA";
+const SHEET_TAB = "Dados"; // nome exato da aba na planilha
+/* =========================================================== */
+
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}`;
+
+function fmt(n){ return n.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+let grouped = {};
+let periods = [];
+
+function renderPeriod(period){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.period===period));
+  const rows = grouped[period] || [];
+  const body = document.getElementById('fin-body');
+  body.innerHTML = rows.map(r=>{
+    const cls = r.valor >= 0 ? 'income' : 'expense';
+    const sign = r.valor >= 0 ? '+' : '';
+    return `<tr class="${cls}"><td>${r.data}</td><td>${r.descricao}</td><td>${r.categoria}</td><td class="val">${sign}${fmt(r.valor)}</td></tr>`;
+  }).join('') || '<tr><td colspan="4">Nenhum lançamento neste período.</td></tr>';
+
+  const income = rows.filter(r=>r.valor>0).reduce((a,r)=>a+r.valor,0);
+  const expense = rows.filter(r=>r.valor<0).reduce((a,r)=>a+r.valor,0);
+  document.getElementById('sum-in').textContent = 'R$ ' + fmt(income);
+  document.getElementById('sum-out').textContent = 'R$ ' + fmt(Math.abs(expense));
+  document.getElementById('sum-bal').textContent = 'R$ ' + fmt(income+expense);
+}
+
+function buildTabs(){
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = periods.map((p,i)=>
+    `<button class="tab${i===0?' active':''}" data-period="${p}">${p}</button>`
+  ).join('');
+  tabsEl.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=> renderPeriod(btn.dataset.period));
+  });
+}
+
+function loadData(){
+  const statusEl = document.getElementById('status');
+  if(SHEET_ID === "COLE_AQUI_O_ID_DA_SUA_PLANILHA"){
+    statusEl.textContent = "Configure o SHEET_ID no código antes de publicar.";
+    statusEl.classList.add('error');
+    document.getElementById('fin-body').innerHTML = '<tr><td colspan="4">Aguardando configuração da planilha.</td></tr>';
+    return;
+  }
+
+  Papa.parse(CSV_URL, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results){
+      const rows = results.data.map(r => ({
+        data: r["Data"] || "",
+        descricao: r["Descrição"] || r["Descricao"] || "",
+        categoria: r["Categoria"] || "",
+        valor: parseFloat(String(r["Valor"]).replace(/\./g,'').replace(',', '.')) || 0,
+        periodo: r["Semestre"] || r["Período"] || r["Periodo"] || "Geral"
+      })).filter(r => r.descricao);
+
+      grouped = {};
+      rows.forEach(r=>{
+        if(!grouped[r.periodo]) grouped[r.periodo] = [];
+        grouped[r.periodo].push(r);
+      });
+      periods = Object.keys(grouped);
+
+      if(periods.length === 0){
+        statusEl.textContent = "Nenhum lançamento encontrado na planilha.";
+        document.getElementById('fin-body').innerHTML = '<tr><td colspan="4">Sem dados ainda.</td></tr>';
+        return;
+      }
+
+      buildTabs();
+      renderPeriod(periods[0]);
+      statusEl.textContent = "Atualizado em " + new Date().toLocaleString('pt-BR');
+    },
+    error: function(){
+      statusEl.textContent = "Não foi possível carregar a planilha. Verifique se ela está compartilhada como \"Qualquer pessoa com o link\" e se o SHEET_ID e o nome da aba estão corretos.";
+      statusEl.classList.add('error');
+      document.getElementById('fin-body').innerHTML = '<tr><td colspan="4">Erro ao carregar dados.</td></tr>';
+    }
+  });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
