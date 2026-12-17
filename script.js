@@ -1,5 +1,5 @@
 const CONFIG = {
-  SHEET_ID:   "COLOQUE_AQUI_O_ID_DA_PLANILHA",
+  SHEET_ID:   "1kI9l8xlADlFFyFE0gidV-GXbkRfIsVwcZjEOVqTNJfE",
   SHEET_NAME: "Lancamentos",
 };
 
