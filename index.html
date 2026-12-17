@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transparência – DAMAS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-esquerda">
+    <img src="brasao.png" alt="Brasão DAMAS" class="header-logo-img">
+    <div>
+      <div class="header-logo-nome">Diretório Acadêmico de Medicina</div>
+      <div class="header-logo-sub">DR. ALEXANDRE SALES · ASCES-UNITA</div>
+    </div>
+  </div>
+  <div class="header-centro">
+    <h1 class="header-titulo"><span>Transparência</span></h1>
+    <p class="header-desc">Compromisso com a ética, a responsabilidade e a boa gestão dos recursos estudantis.</p>
+  </div>
+  <div class="header-card">
+    <div class="header-card-icon">📊</div>
+    <div>
+      <div class="header-card-titulo">Prestação de contas</div>
+      <div class="header-card-sub">Dados atualizados direto da planilha oficial.</div>
+      <button class="header-card-btn" onclick="document.querySelector('.fin-card').scrollIntoView({behavior:'smooth'})">Ver relatório →</button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTADORES -->
+<div class="contadores">
+  <div class="contador-item">
+    <div class="contador-icone" style="background:#DCFCE7;color:#14532D">📨</div>
+    <div><div class="contador-label">Total de receitas</div><div class="contador-num" id="cnt-receitas">–</div></div>
+  </div>
+  <div class="contador-item">
+    <div class="contador-icone" style="background:#FEE2E2;color:#991B1B">📤</div>
+    <div><div class="contador-label">Total de despesas</div><div class="contador-num" id="cnt-despesas">–</div></div>
+  </div>
+  <div class="contador-item">
+    <div class="contador-icone" style="background:#FEF9C3;color:#713F12">💰</div>
+    <div><div class="contador-label">Saldo atual</div><div class="contador-num" id="cnt-saldo">–</div></div>
+  </div>
+  <div class="contador-item">
+    <div class="contador-icone" style="background:#EEF2FF;color:#3730A3">🗂️</div>
+    <div><div class="contador-label">Períodos registrados</div><div class="contador-num" id="cnt-periodos">–</div></div>
+  </div>
+</div>
+
+<!-- SEÇÃO FINANCEIRA -->
+<section class="fin-section">
+  <div class="fin-card">
+    <div class="fin-tag">Relatório financeiro</div>
+    <div class="fin-titulo">Prestação de Contas</div>
+    <p class="fin-desc">Acompanhe as receitas, despesas e a destinação dos recursos do DAMAS, atualizados automaticamente a partir da planilha oficial.</p>
+
+    <div class="tabs" id="tabs"></div>
+
+    <table class="fin-table">
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor (R$)</th></tr></thead>
+      <tbody id="fin-body"><tr><td colspan="4">Carregando dados da planilha…</td></tr></tbody>
+    </table>
+
+    <div class="fin-resumo">
+      <div class="item receitas">Receitas<b id="sum-receitas">—</b></div>
+      <div class="item despesas">Despesas<b id="sum-despesas">—</b></div>
+      <div class="item saldo">Saldo<b id="sum-saldo">—</b></div>
+    </div>
+
+    <div class="fin-status" id="fin-status"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  © 2026 Diretório Acadêmico de Medicina Dr. Alexandre Sales — ASCES-UNITA. Todos os direitos reservados.
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
